@@ -1,14 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 
 // 🎵 مكون الصوت المتكامل
-function AudioPlayer({ audioUrl, title }) {
+function AudioPlayer({ audioUrl, title, description }) {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  // تحديث الوقت الحالي أثناء التشغيل
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -33,7 +32,7 @@ function AudioPlayer({ audioUrl, title }) {
       audio.pause();
       setIsPlaying(false);
     } else {
-      audio.play().then(() => setIsPlaying(true)).catch(() => console.log("اضغط لتشغيل الصوت"));
+      audio.play().then(() => setIsPlaying(true)).catch(() => alert("اضغط لتشغيل الصوت"));
     }
   };
 
@@ -57,87 +56,112 @@ function AudioPlayer({ audioUrl, title }) {
     return `${min}:${sec < 10 ? "0" + sec : sec}`;
   };
 
+  const shareAudio = () => {
+    const fullUrl = window.location.origin + audioUrl;
+    const shareData = {
+      title,
+      text: `استمع لهذا الدرس لفضيلة الشيخ/ أ.د. حمود بن محسن الدعجاني: ${title}\n\n${description || ""}`,
+      url: fullUrl,
+    };
+
+    if (navigator.share) {
+      navigator.share(shareData).catch((error) => console.log("خطأ بالمشاركة:", error));
+    } else {
+      const dummyInput = document.createElement("input");
+      document.body.appendChild(dummyInput);
+      dummyInput.value = fullUrl;
+      dummyInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(dummyInput);
+      alert("تم نسخ رابط الصوت إلى الحافظة! يمكنك مشاركته في أي مكان.");
+    }
+  };
+
   return (
     <div style={{ marginTop: 10, textAlign: "center" }}>
-      {audioUrl.includes("youtu") ? (
-        <div
+      <audio ref={audioRef} src={audioUrl} preload="metadata" onEnded={() => setIsPlaying(false)} />
+
+      {/* أزرار التشغيل والتنزيل والمشاركة */}
+      <div
+        style={{
+          margin: "10px 0",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "8px",
+        }}
+      >
+        <button
+          onClick={togglePlay}
           style={{
-            position: "relative",
-            paddingBottom: "56.25%",
-            height: 0,
-            marginTop: "10px",
+            padding: "8px 16px",
+            borderRadius: "6px",
+            border: "none",
+            backgroundColor: isPlaying ? "#e74c3c" : "#2ecc71",
+            color: "#fff",
+            fontSize: "14px",
+            cursor: "pointer",
           }}
         >
-          <iframe
-            src={audioUrl.replace("youtu.be", "www.youtube.com/embed").replace("watch?v=", "embed/")}
-            style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" }}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            title={title}
-          ></iframe>
-        </div>
-      ) : (
-        <>
-          <audio ref={audioRef} src={audioUrl} preload="metadata" onEnded={() => setIsPlaying(false)} />
+          {isPlaying ? "⏸️ إيقاف" : "▶️ تشغيل"}
+        </button>
 
-          <div style={{ margin: "10px 0" }}>
-            <button
-              onClick={togglePlay}
-              style={{
-                padding: "10px 20px",
-                borderRadius: "8px",
-                border: "none",
-                backgroundColor: isPlaying ? "#e74c3c" : "#2ecc71",
-                color: "#fff",
-                fontSize: "16px",
-                cursor: "pointer",
-                marginRight: "10px",
-              }}
-            >
-              {isPlaying ? "⏸️ إيقاف" : "▶️ تشغيل"}
-            </button>
+        <a
+          href={audioUrl}
+          download
+          style={{
+            padding: "8px 16px",
+            borderRadius: "6px",
+            backgroundColor: "#3498db",
+            color: "#fff",
+            textDecoration: "none",
+            fontSize: "14px",
+          }}
+        >
+          ⬇️ تنزيل
+        </a>
 
-            <a
-              href={audioUrl}
-              download
-              style={{
-                padding: "10px 20px",
-                borderRadius: "8px",
-                backgroundColor: "#3498db",
-                color: "#fff",
-                textDecoration: "none",
-                fontSize: "16px",
-              }}
-            >
-              ⬇️ تنزيل
-            </a>
-          </div>
+        <button
+          onClick={shareAudio}
+          style={{
+            padding: "8px 16px",
+            borderRadius: "6px",
+            border: "none",
+            backgroundColor: "#f39c12",
+            color: "#fff",
+            fontSize: "14px",
+            cursor: "pointer",
+          }}
+        >
+          📤 مشاركة
+        </button>
+      </div>
 
-          <div style={{ margin: "10px 0" }}>
-            <input
-              type="range"
-              min="0"
-              max={duration}
-              value={currentTime}
-              onChange={handleSeek}
-              style={{ width: "70%" }}
-            />
-            <span style={{ marginLeft: "10px" }}>
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
-          </div>
+      {/* شريط التقدم */}
+      <div style={{ margin: "10px 0" }}>
+        <input
+          type="range"
+          min="0"
+          max={duration}
+          value={currentTime}
+          onChange={handleSeek}
+          style={{ width: "70%" }}
+        />
+        <span style={{ marginLeft: "10px" }}>
+          {formatTime(currentTime)} / {formatTime(duration)}
+        </span>
+      </div>
 
-          <div>
-            <label>🔊</label>
-            <input type="range" min="0" max="1" step="0.01" value={volume} onChange={handleVolume} />
-          </div>
-        </>
-      )}
+      {/* التحكم في الصوت */}
+      <div style={{ marginTop: "10px", display: "flex", justifyContent: "center", alignItems: "center", gap: "5px" }}>
+        <label>🔊</label>
+        <input type="range" min="0" max="1" step="0.01" value={volume} onChange={handleVolume} />
+      </div>
     </div>
   );
 }
 
-// 📘 الصفحة الرئيسية لدروس الأحاديث
+// 📘 صفحة متفرقات
 export default function QuranLessons() {
   const [lessons, setLessons] = useState([]);
 
@@ -149,8 +173,8 @@ export default function QuranLessons() {
   }, []);
 
   return (
-    <div style={{ maxWidth: 800, margin: "20px auto", padding: 20 }}>
-      <h1 style={{ textAlign: "center", color: "green", fontWeight: "bold" }}>القرآن وعلومه</h1>
+    <div style={{ maxWidth: 900, margin: "20px auto", padding: 20 }}>
+      <h1 style={{ textAlign: "center", color: "green", fontWeight: "bold", marginBottom: "20px" }}>القرآن وعلومه</h1>
 
       {lessons.length === 0 && <p style={{ textAlign: "center" }}>جاري التحميل...</p>}
 
@@ -159,22 +183,19 @@ export default function QuranLessons() {
           key={id}
           style={{
             border: "1px solid #004085",
-            borderRadius: 8,
+            borderRadius: 10,
             marginBottom: 20,
             padding: 15,
             direction: "rtl",
             backgroundColor: "#e9f2ff",
+            boxShadow: "2px 2px 10px rgba(0,0,0,0.1)",
           }}
         >
-          <h2 style={{ color: "blue", textAlign: "center", fontWeight: "bold" }}>{title}</h2>
+          <h2 style={{ color: "#007bff", textAlign: "center", fontWeight: "bold" }}>{title}</h2>
+          {description && <p style={{ textAlign: "center", color: "#28a745", fontWeight: "bold" }}>{description}</p>}
+          {author && <p style={{ textAlign: "center", color: "#28a745", fontWeight: "bold" }}>{author}</p>}
 
-          <p style={{ textAlign: "center", color: "green", fontWeight: "bold" }}>{description}</p>
-
-          {author && (
-            <p style={{ textAlign: "center", color: "green", fontWeight: "bold" }}>{author}</p>
-          )}
-
-          <AudioPlayer audioUrl={audioUrl} title={title} />
+          <AudioPlayer audioUrl={audioUrl} title={title} description={description} />
 
           {transcript && (
             <div

@@ -47,112 +47,98 @@
 // }
 
 // ==================================
-import { useState, useEffect } from "react";
+// pages/live.js
+// pages/live-buttons.js
+// export default function LiveButtons() {
+//   // ضع هنا روابطك مباشرة
+//   const normalLink = "https://example.com/live.mp4"; 
+//   const xLink = "https://x.com/i/broadcasts/1YpJkkdvAAwJj";
 
-export default function LivePage() {
-  const [liveLink, setLiveLink] = useState("");
-  const [loading, setLoading] = useState(true);
+//   return (
+//     <div style={{ maxWidth: "600px", margin: "50px auto", textAlign: "center" }}>
+//       <h2 style={{ color: "#1a237e", marginBottom: "30px" }}>
+//         البث المباشر لدرس فضيلة الشيخ/ أ.د. حمود بن محسن الدعجاني
+//       </h2>
 
-  useEffect(() => {
-    // محاولة جلب الرابط من ملف JSON أولًا
-    fetch("/data/live.json")
-      .then(res => res.json())
-      .then(data => {
-        if (data.liveLink && data.liveLink.trim() !== "") {
-          setLiveLink(data.liveLink);
-          setLoading(false);
-        } else {
-          // إذا لم يوجد رابط صالح في JSON، جلبه من MongoDB
-          fetch("/api/live")
-            .then(res => res.json())
-            .then(dbData => {
-              if (dbData.success) setLiveLink(dbData.liveLink);
-              setLoading(false);
-            })
-            .catch(() => setLoading(false));
-        }
-      })
-      .catch(() => {
-        // في حالة فشل جلب JSON، نحاول MongoDB مباشرة
-        fetch("/api/live")
-          .then(res => res.json())
-          .then(dbData => {
-            if (dbData.success) setLiveLink(dbData.liveLink);
-            setLoading(false);
-          })
-          .catch(() => setLoading(false));
-      });
-  }, []);
+//       {/* الزر الأول للبث العادي */}
+//       <a
+//         href={normalLink}
+//         target="_blank"
+//         rel="noopener noreferrer"
+//         style={{
+//           display: "inline-block",
+//           padding: "15px 25px",
+//           margin: "10px",
+//           backgroundColor: "#4caf50",
+//           color: "#fff",
+//           borderRadius: "5px",
+//           textDecoration: "none",
+//           fontWeight: 600,
+//           fontSize: "16px",
+//         }}
+//       >
+//         شاهد البث المباشر العادي
+//       </a>
 
-  if (loading) return <p style={{ textAlign: "center" }}>جاري تحميل البث المباشر...</p>;
+//       {/* الزر الثاني لرابط X */}
+//       <a
+//         href={xLink}
+//         target="_blank"
+//         rel="noopener noreferrer"
+//         style={{
+//           display: "inline-block",
+//           padding: "15px 25px",
+//           margin: "10px",
+//           backgroundColor: "#1a237e",
+//           color: "#fff",
+//           borderRadius: "5px",
+//           textDecoration: "none",
+//           fontWeight: 600,
+//           fontSize: "16px",
+//         }}
+//       >
+//         شاهد البث المباشر على منصة X
+//       </a>
+
+//       <p style={{ marginTop: "20px", color: "gray" }}>
+//         روابط منصة X لا يمكن عرضها داخل الموقع، سيتم فتحها في نافذة جديدة
+//       </p>
+//     </div>
+//   );
+// }
+// ============================
+// pages/live-x-button.js
+export default function LiveXButton() {
+  const xLink = "https://x.com/i/broadcasts/1YpJkkdvAAwJj";
 
   return (
-    <div className="container my-4">
-      <div className="text-center my-4">
-        <h2
-          className="mb-2"
-          style={{
-            fontFamily: "'Tajawal', sans-serif",
-            fontWeight: "700",
-            fontSize: "2rem",
-            color: "#1a237e"
-          }}
-        >
-          البث المباشر لدرس فضيلة الشيخ/ أ.د. حمود بن محسن الدعجاني
-        </h2>
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h2 style={{ color: "#1a237e" }}>
+        البث المباشر لدرس فضيلة الشيخ/ أ.د. حمود بن محسن الدعجاني
+      </h2>
 
-        <h2
-          className="mb-2"
-          style={{
-            fontFamily: "'Tajawal', sans-serif",
-            fontWeight: "500",
-            fontSize: "1.5rem",
-            color: "#d32f2f"
-          }}
-        >
-          {/* ضع عنوان الدرس هنا */}
-        </h2>
+      <a
+        href={xLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: "inline-block",
+          padding: "15px 25px",
+          marginTop: "20px",
+          backgroundColor: "#1a237e",
+          color: "#fff",
+          borderRadius: "5px",
+          textDecoration: "none",
+          fontWeight: 600,
+          fontSize: "16px",
+        }}
+      >
+        شاهد البث المباشر على منصة X
+      </a>
 
-        <h3
-          className="mb-4"
-          style={{
-            fontFamily: "'Tajawal', sans-serif",
-            fontWeight: "400",
-            fontSize: "1.25rem",
-            color: "#616161"
-          }}
-        >
-          {/* في جامع (ضع اسم الجامع هنا) */}
-        </h3>
-      </div>
-
-      {liveLink ? (
-        <div
-          style={{
-            position: "relative",
-            paddingBottom: "56.25%", // نسبة 16:9
-            height: 0,
-            overflow: "hidden",
-            maxWidth: "100%"
-          }}
-        >
-          <iframe
-            src={liveLink}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%"
-            }}
-            frameBorder="0"
-            allowFullScreen
-            title="Live Stream"
-          ></iframe>
-        </div>
-      ) : (
-        <p style={{ textAlign: "center" }}>لا يوجد بث مباشر حالياً</p>
-      )}
+      <p style={{ marginTop: "10px", color: "gray" }}>
+        روابط منصة X لا يمكن عرضها داخل الموقع، سيتم فتحها في نافذة جديدة
+      </p>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+https://dr-dajani.netlify.app/
+https://app.netlify.com/projects/dr-dajani/overview
 https://dr-dajani.vercel.app/
 =================================
 ffmpeg -ss 00:01:45 -i "D:\audio\input.mp3" -c copy "D:\audio-new\output.mp3"
@@ -25,6 +27,21 @@ for %f in (*.mp4 *.mpeg *.mov *.avi) do ffmpeg -i "%f" -vn -ar 44100 -ac 2 -b:a 
 cd D:\audio
 mkdir audio-new
 for %f in (*.mp4 *.mpeg *.mov *.avi *.m4a *.wav) do ffmpeg -i "%f" -vn -ar 44100 -ac 2 -b:a 192k -codec:a libmp3lame -write_xing 0 "audio-new\%~nf.mp3"
+
+ffmpeg -i m2.mp4 -to 00:01:51 -c:v libx264 -c:a aac output.mp4
+ffmpeg -i m2.mp4 -to 00:01:51 -c copy output.mp4
+ffmpeg -i m3.mp4 -to 00:00:12 -c copy output.mp4
+إظهار مجلد مخفي
+attrib -h "C:\m"
+إضافة تكبير وتصغير للفيديو
+ffmpeg -i input.mp4 -vf "format=yuv420p,zoompan=z='if(lte(zoom,1.5),zoom+0.005,1)':d=1:s=474x850,framerate=20" -c:v libx264 -preset fast -crf 23 -c:a aac output.mp4
+
+
+
+
+
+
+
 
 
 

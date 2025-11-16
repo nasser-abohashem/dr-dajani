@@ -1,4 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+// pages/mohadrat.js
+import { useState, useEffect, useRef } from "react";
+import { db } from "../firebaseConfig";
+import { collection, getDocs } from "firebase/firestore";
 
 // 🎵 مكون الصوت المتكامل
 function AudioPlayer({ audioUrl, title, description }) {
@@ -81,16 +84,7 @@ function AudioPlayer({ audioUrl, title, description }) {
     <div style={{ marginTop: 10, textAlign: "center" }}>
       <audio ref={audioRef} src={audioUrl} preload="metadata" onEnded={() => setIsPlaying(false)} />
 
-      {/* أزرار التشغيل والتنزيل والمشاركة */}
-      <div
-        style={{
-          margin: "10px 0",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: "8px",
-        }}
-      >
+      <div style={{ margin: "10px 0", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}>
         <button
           onClick={togglePlay}
           style={{
@@ -137,22 +131,13 @@ function AudioPlayer({ audioUrl, title, description }) {
         </button>
       </div>
 
-      {/* شريط التقدم */}
       <div style={{ margin: "10px 0" }}>
-        <input
-          type="range"
-          min="0"
-          max={duration}
-          value={currentTime}
-          onChange={handleSeek}
-          style={{ width: "70%" }}
-        />
+        <input type="range" min="0" max={duration} value={currentTime} onChange={handleSeek} style={{ width: "70%" }} />
         <span style={{ marginLeft: "10px" }}>
           {formatTime(currentTime)} / {formatTime(duration)}
         </span>
       </div>
 
-      {/* التحكم في الصوت */}
       <div style={{ marginTop: "10px", display: "flex", justifyContent: "center", alignItems: "center", gap: "5px" }}>
         <label>🔊</label>
         <input type="range" min="0" max="1" step="0.01" value={volume} onChange={handleVolume} />
@@ -161,19 +146,34 @@ function AudioPlayer({ audioUrl, title, description }) {
   );
 }
 
-// 📘 صفحة متفرقات
-export default function QuranLessons() {
+// 📘 صفحة المحاضرات
+export default function Quran() {
   const [lessons, setLessons] = useState([]);
 
   useEffect(() => {
-    fetch("/data/quran.json")
-      .then((res) => res.json())
-      .then((data) => setLessons(data))
-      .catch((err) => console.error("Failed to load JSON", err));
+    async function fetchLessons() {
+      try {
+        const querySnapshot = await getDocs(collection(db, "quran"));
+        let lessonsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+        // ترتيب حسب id (تصاعدي)
+        lessonsData.sort((a, b) => {
+          const idA = Number(a.id) || 0;
+          const idB = Number(b.id) || 0;
+          return idA - idB;
+        });
+
+        setLessons(lessonsData);
+      } catch (err) {
+        console.error("فشل تحميل البيانات", err);
+      }
+    }
+
+    fetchLessons();
   }, []);
 
   return (
-    <div style={{ maxWidth: 900, margin: "20px auto", padding: 20 }}>
+    <div style={{ maxWidth: 900, margin: "20px auto", padding: 20, direction: "rtl" }}>
       <h1 style={{ textAlign: "center", color: "green", fontWeight: "bold", marginBottom: "20px" }}>القرآن وعلومه</h1>
 
       {lessons.length === 0 && <p style={{ textAlign: "center" }}>جاري التحميل...</p>}
@@ -186,7 +186,6 @@ export default function QuranLessons() {
             borderRadius: 10,
             marginBottom: 20,
             padding: 15,
-            direction: "rtl",
             backgroundColor: "#e9f2ff",
             boxShadow: "2px 2px 10px rgba(0,0,0,0.1)",
           }}
@@ -195,7 +194,7 @@ export default function QuranLessons() {
           {description && <p style={{ textAlign: "center", color: "#28a745", fontWeight: "bold" }}>{description}</p>}
           {author && <p style={{ textAlign: "center", color: "#28a745", fontWeight: "bold" }}>{author}</p>}
 
-          <AudioPlayer audioUrl={audioUrl} title={title} description={description} />
+          {audioUrl && <AudioPlayer audioUrl={audioUrl} title={title} description={description} />}
 
           {transcript && (
             <div

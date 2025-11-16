@@ -254,66 +254,7 @@ export default function Navbar() {
                       </Link>
                     </li>
                     
-                    {/* <li>
-                      <Link href="/supervision" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          الإشراف على الرسائل العلمية
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/SecurityActivities" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          الأنشطة في مجال الأمن الفكري والوطني
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/memberships" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          العضوية في الجمعيات العلمية
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/trainings" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          الدورات التدريبية
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/conferences" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          المشاركة في المؤتمرات والندوات وورش العمل
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/thanks" legacyBehavior>
-                        <a
-                          className="dropdown-item custom-item"
-                          onClick={closeDropdown}
-                        >
-                          شهادات الشكر
-                        </a>
-                      </Link>
-                    </li> */}
+                  
                   </ul>
                 )}
               </li>
@@ -325,13 +266,15 @@ export default function Navbar() {
                     className="nav-link custom-nav-link"
                     onClick={closeDropdown}
                   >
-                    إعلانات المحاضرات والدروس العلمية
+                    إعلانات المحاضرات والدروس
                   </a>
                 </Link>
               </li>
 
               {/* ====================================================================================================== */}
-              {/* <li className="nav-item">
+              
+
+              <li className="nav-item">
                 <Link href="/live" legacyBehavior>
                   <a
                     className="nav-link custom-nav-link"
@@ -340,33 +283,9 @@ export default function Navbar() {
                     البث المباشر
                   </a>
                 </Link>
-              </li> */}
-{/* ============================ */}
-
-              <li className="nav-item">
-                <Link href="/live_json" legacyBehavior>
-                  <a
-                    className="nav-link custom-nav-link"
-                    onClick={closeDropdown}
-                  >
-                    البث المباشر
-                  </a>
-                </Link>
               </li>
 
-              {/* ====================================================================================================== */}
-              {/* <li className="nav-item">
-                <Link href="/cv" legacyBehavior>
-                  <a
-                    className="nav-link custom-nav-link"
-                    onClick={closeDropdown}
-                  >
-                    السيرة الذاتية
-                  </a>
-                </Link>
-              </li> */}
               
-              {/* ====================================================================================================== */}
             
               {/* ====================================================================================================== */}
             </ul>

@@ -1,39 +1,22 @@
-import { useState, useEffect } from "react";
+import Sidebar from "../../components/Sidebar";
 
-export default function Home() {
-  const [liveLink, setLiveLink] = useState("");
-  const [message, setMessage] = useState("");
-
-  // جلب الرابط الحالي عند التحميل
-  useEffect(() => {
-    fetch("/api/live")
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) setLiveLink(data.liveLink);
-      });
-  }, []);
-
-  const handleSave = async () => {
-    const res = await fetch("/api/live/update", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ liveLink }),
-    });
-    const data = await res.json();
-    setMessage(data.success ? "تم التحديث بنجاح ✅" : "حدث خطأ ❌");
-  };
-
+export default function AdminDashboard() {
   return (
-    <div style={{ maxWidth: "500px", margin: "50px auto", textAlign: "center" }}>
-      <h2>تعديل رابط البث المباشر</h2>
-      <input
-        type="text"
-        value={liveLink}
-        onChange={(e) => setLiveLink(e.target.value)}
-        style={{ width: "100%", padding: "10px", marginBottom: "10px" }}
-      />
-      <button onClick={handleSave} style={{ padding: "10px 20px" }}>حفظ</button>
-      {message && <p>{message}</p>}
+    <div style={{ display: "flex", direction: "rtl" }}>
+      {/* الشريط الجانبي */}
+      <Sidebar />
+
+      {/* المحتوى الرئيسي */}
+      <main
+        style={{
+          flex: 1,
+          padding: "20px",
+          marginRight: "280px", // علشان ما يغطيه السيدبار
+        }}
+      >
+        <h1>لوحة التحكم</h1>
+        <p>مرحبًا بك في لوحة إدارة موقع الدعجاني.</p>
+      </main>
     </div>
   );
 }
